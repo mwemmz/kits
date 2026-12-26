@@ -125,11 +125,40 @@ dialog .chip{margin-top:4px}
 @media (prefers-reduced-motion:reduce){
   .pick svg{animation:none}.panel,.pick{transition:none}.panel.open .stage svg,.panel.open .stage img{animation:none}
 }
+
+/* hero: stadium, then the locker room */
+#hero{position:fixed;inset:0;z-index:20;overflow:hidden;background:#cfd8cf;transition:opacity .9s ease .9s,visibility 0s 1.8s}
+#hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 52%;transition:transform 2s cubic-bezier(.55,0,.85,.45)}
+body.in #hero{opacity:0;visibility:hidden;pointer-events:none}
+body.in #hero svg{transform:scale(7.5)}
+#hero .veil{position:absolute;inset:0;background:#f4f1eb;opacity:0;pointer-events:none;transition:opacity 1s ease .8s}
+body.in #hero .veil{opacity:1}
+#hero .card{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);width:min(560px,90vw);padding:22px 26px 20px;text-align:center;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px;box-shadow:0 18px 50px rgba(14,26,43,.22);transition:opacity .5s,transform .5s}
+body.in #hero .card{opacity:0;transform:translate(-50%,16px)}
+#hero h1{font:300 clamp(34px,6vw,58px)/1 var(--head);letter-spacing:.3em;margin:0 0 10px;padding-left:.3em;color:var(--ink)}
+#hero p{margin:0 0 16px;color:var(--ink2);font-size:15px;line-height:1.45}
+#hero .go{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:12px 26px;font:500 14px var(--body);letter-spacing:.04em;cursor:pointer}
+#hero .go:focus-visible{outline:3px solid #7aa7ff;outline-offset:3px}
+#hero .cue{display:block;margin-top:12px;font-size:12px;color:var(--ink2);letter-spacing:.08em}
+.room{transition:opacity 1.5s ease .7s,transform 2s cubic-bezier(.2,.7,.2,1) .5s}
+body:not(.in) .room{opacity:0;transform:scale(1.14);pointer-events:none}
+@media (prefers-reduced-motion:reduce){#hero,#hero svg,.room,#hero .veil{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
 <body>
 <div class="tag">Concept proposal. Sample kits and prices</div>
 <canvas id="bg" aria-hidden="true"></canvas>
+<div id="hero" role="region" aria-label="Stadium">
+  <svg id="stad" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <div class="veil"></div>
+  <div class="card">
+    <h1>MATCHDAY</h1>
+    <p>Every shirt in the store hangs in the locker room under the stadium. Step inside to pick yours.</p>
+    <button class="go" id="enter">Enter the locker room</button>
+    <span class="cue">or scroll, swipe up, or press Enter</span>
+  </div>
+</div>
 <div class="room">
   <header>
     <div class="brand">Matchday Locker<small>A jersey store, shown the way fans pick a shirt</small></div>
@@ -137,6 +166,7 @@ dialog .chip{margin-top:4px}
       <button class="chip opt" data-f="all" aria-pressed="true">All kits</button>
       <button class="chip opt" data-f="home" aria-pressed="false">Home</button>
       <button class="chip opt" data-f="away" aria-pressed="false">Away</button>
+      <button class="chip" id="toStad">Stadium</button>
       <button class="chip" id="about">About this proposal</button>
     </div>
   </header>
@@ -349,6 +379,71 @@ function tick(){
   first.onerror=function(){};   // no frames yet: the CSS room stays
   first.src=nm(0);
 })();
+})();
+
+/* stadium hero (original drawing; swap for a Flow aerial later) */
+(function(){
+  var NS="http://www.w3.org/2000/svg",svg=document.getElementById("stad"),seed=7;
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+  var d=el("defs",{});
+  var g1=el("radialGradient",{id:"gg",cx:"50%",cy:"50%",r:"70%"},d);
+  el("stop",{offset:"0","stop-color":"#d9dfd2"},g1);el("stop",{offset:"1","stop-color":"#b9c4b4"},g1);
+  var g2=el("linearGradient",{id:"roof",x1:"0",y1:"0",x2:"1",y2:"1"},d);
+  el("stop",{offset:"0","stop-color":"#f4f5f6"},g2);el("stop",{offset:"1","stop-color":"#c9cdd1"},g2);
+  var g3=el("linearGradient",{id:"seat",x1:"0",y1:"0",x2:"0",y2:"1"},d);
+  el("stop",{offset:"0","stop-color":"#5f8fc4"},g3);el("stop",{offset:"1","stop-color":"#2f5f98"},g3);
+  el("rect",{x:-1400,y:-1400,width:3600,height:3800,fill:"#bcc7b8"});el("rect",{width:800,height:1000,fill:"url(#gg)"});
+  /* streets and houses */
+  var cols=["#b9a58f","#c6b6a2","#a99480","#d0c2b0","#9fa8a0","#bfae9a"];
+  for(var y=-480;y<1480;y+=22){if(((y+480)/22|0)%7===6)continue;for(var x=-700;x<1500;x+=16){
+    if(((x+700)/16|0)%9===8)continue;
+    var dx=(x-400)/392,dy=(y-500)/350;if(dx*dx+dy*dy<1)continue;
+    if(rnd()<.1){el("rect",{x:x+1,y:y+1,width:14,height:20,fill:"#9dbb8a",opacity:.7});continue}
+    el("rect",{x:x+2,y:y+3,width:11+rnd()*2,height:14+rnd()*2,fill:cols[(rnd()*cols.length)|0],opacity:.82})}}
+  el("rect",{x:-700,y:906,width:2200,height:14,fill:"#e8e8e4",opacity:.85});
+  el("rect",{x:-700,y:80,width:2200,height:12,fill:"#e8e8e4",opacity:.8});
+  /* plaza */
+  el("ellipse",{cx:400,cy:500,rx:392,ry:350,fill:"#dcdad2"});
+  el("ellipse",{cx:400,cy:500,rx:380,ry:338,fill:"none",stroke:"#c3c0b6","stroke-width":2});
+  /* masts */
+  [[120,250],[690,260],[110,760],[700,745],[400,125],[400,880]].forEach(function(m){
+    el("line",{x1:m[0],y1:m[1],x2:400+(m[0]-400)*.62,y2:500+(m[1]-500)*.62,stroke:"#7e868e","stroke-width":2.4,opacity:.8})});
+  /* outer wall and roof */
+  el("ellipse",{cx:400,cy:512,rx:338,ry:300,fill:"#8a96a4"});
+  el("ellipse",{cx:400,cy:500,rx:338,ry:300,fill:"url(#roof)"});
+  for(var i=0;i<72;i++){var a=i/72*Math.PI*2;
+    el("line",{x1:400+Math.cos(a)*222,y1:500+Math.sin(a)*190,x2:400+Math.cos(a)*336,y2:500+Math.sin(a)*298,stroke:"#aab0b6","stroke-width":1,opacity:.7})}
+  el("ellipse",{cx:400,cy:500,rx:338,ry:300,fill:"none",stroke:"#ffffff","stroke-width":3,opacity:.8});
+  /* roof opening and seats */
+  el("ellipse",{cx:400,cy:500,rx:226,ry:196,fill:"#e7e9ec"});
+  el("ellipse",{cx:400,cy:500,rx:214,ry:184,fill:"url(#seat)"});
+  for(var r=0;r<5;r++)el("ellipse",{cx:400,cy:500,rx:208-r*22,ry:178-r*19,fill:"none",stroke:"#9fc0e6","stroke-width":1.2,opacity:.55});
+  /* pitch */
+  el("rect",{x:300,y:392,width:200,height:216,rx:14,fill:"#2f8f3c"});
+  for(var k=0;k<8;k++)el("rect",{x:300,y:392+k*27,width:200,height:13.5,fill:"#3aa04a",opacity:.9});
+  var L={fill:"none",stroke:"#e9f6e6","stroke-width":1.4,opacity:.9};
+  el("rect",Object.assign({x:306,y:398,width:188,height:204},L));
+  el("line",Object.assign({x1:306,y1:500,x2:494,y2:500},L));
+  el("circle",Object.assign({cx:400,cy:500,r:24},L));
+  el("rect",Object.assign({x:356,y:398,width:88,height:34},L));el("rect",Object.assign({x:356,y:568,width:88,height:34},L));
+  /* car park and side buildings */
+  el("rect",{x:560,y:860,width:230,height:110,fill:"#7fb7b0",opacity:.9});
+  el("rect",{x:20,y:880,width:170,height:90,fill:"#cfcac0"});
+})();
+(function(){
+  var b=document.body,busy=false;
+  function enter(){if(b.classList.contains("in"))return;b.classList.add("in")}
+  function leave(){b.classList.remove("in")}
+  window.enterLocker=enter;
+  document.getElementById("enter").addEventListener("click",enter);
+  document.getElementById("toStad").addEventListener("click",leave);
+  var h=document.getElementById("hero"),y0=null;
+  h.addEventListener("wheel",function(e){if(e.deltaY>8)enter()},{passive:true});
+  h.addEventListener("touchstart",function(e){y0=e.touches[0].clientY},{passive:true});
+  h.addEventListener("touchmove",function(e){if(y0!==null&&y0-e.touches[0].clientY>40){y0=null;enter()}},{passive:true});
+  addEventListener("keydown",function(e){if(!b.classList.contains("in")&&(e.key==="ArrowDown"||e.key==="PageDown"||e.key===" ")){e.preventDefault();enter()}});
+  if(location.hash==="#rail")b.classList.add("in");
 })();
 </script>
 </body>
