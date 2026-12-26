@@ -58,6 +58,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:ce
 .dot i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(14,26,43,.28)}
 .dot[aria-current=true] i{background:var(--ink);transform:scale(1.35)}
 .hint{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;bottom:max(54px,calc(env(safe-area-inset-bottom) + 52px));text-align:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(246,242,235,.86);padding:7px 16px;border-radius:999px;z-index:3;pointer-events:none;transition:opacity .5s}
+@media (max-height:760px){.hint{display:none}}
 body.done .hint.gone{opacity:0}
 
 .panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:10;padding:28px clamp(20px,3vw,34px);color:var(--ink);
@@ -285,7 +286,7 @@ function layout(){
   DPR=Math.min(devicePixelRatio||1,2);CW=Math.round(innerWidth*DPR);CH=Math.round(innerHeight*DPR);
   [wall,hero].forEach(function(c){c.width=CW;c.height=CH});
   OY=Math.round(hdr.getBoundingClientRect().height*DPR);
-  S=Math.max((CH-OY)/1080,CW/1920);VW=CW/S;VY=(1080-(CH-OY)/S)*.25;
+  S=Math.max((CH-OY)/1080,CW/1920);VW=CW/S;VY=(1080-(CH-OY)/S)*((CH-OY)/S<1080?.8:.25);
   if(R){
     var u=S/DPR,sh=R.shirt;
     pt.forEach(function(e,i){e.style.fontSize=Math.max(12,24*u)+"px";e.style.padding=(6*u)+"px "+(16*u)+"px";pw[i]=e.offsetWidth;ph[i]=e.offsetHeight});
