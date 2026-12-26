@@ -72,6 +72,7 @@ body.done .hint.gone{opacity:0}
 .stage{position:relative;height:340px;display:grid;place-items:center;margin-bottom:14px}
 .stage img{height:340px;width:auto;max-width:100%;object-fit:cover;border-radius:14px;box-shadow:0 14px 34px rgba(50,40,30,.28)}
 .panel.open .stage img{animation:drop .6s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:641px) and (max-height:760px){.stage,.stage img{height:min(340px,26vh)}.panel{padding-top:18px}.panel h2{margin-top:0}}
 @keyframes drop{from{transform:translateY(-24px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 .panel h2{font-family:var(--font);font-weight:500;font-size:34px;letter-spacing:.04em;line-height:1.1}
 .panel .sub{color:var(--ink2);margin:6px 0 16px;font-size:14px}
@@ -133,7 +134,8 @@ body.in .intro{opacity:0;transform:scale(1.035);visibility:hidden;pointer-events
 .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:999px;padding:6px 14px;font-size:13px}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--ink2)}
 .pillsub{font-size:13px;color:var(--ink2)}
-.in-copy h1{font:500 clamp(42px,5.3vw,84px)/1.02 var(--font);letter-spacing:-.005em;color:var(--ink);margin:20px 0 20px}
+.in-copy h1{font:500 clamp(40px,min(5.4vw,10.4vh),88px)/1 var(--font);letter-spacing:-.03em;color:var(--ink);margin:20px 0 20px}
+.in-copy h1 span{display:block;white-space:nowrap}
 .in-copy h1 em{font-style:normal;color:var(--copper)}
 .in-copy>p{max-width:30em;color:var(--ink2);font-size:clamp(15px,1.25vw,18px);line-height:1.55}
 .ctas{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:28px 0 34px}
@@ -156,6 +158,22 @@ body.in .intro{opacity:0;transform:scale(1.035);visibility:hidden;pointer-events
 .cardf .ic{width:30px;height:30px;border-radius:9px;background:#f0ebe2;display:grid;place-items:center;flex:none}
 .cardf .ic svg{width:15px;height:15px}
 .cardf.a{right:-3%;top:16%}.cardf.b{left:-4%;bottom:14%}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes settle{from{opacity:0;transform:scale(1.05)}}
+.in-nav,.pillrow,.in-copy h1 span,.in-copy>p,.ctas,.stats{animation:rise .8s var(--ease-out) backwards}
+.in-nav{animation-delay:0s}.pillrow{animation-delay:.1s}.in-copy h1 span:nth-child(1){animation-delay:.2s}.in-copy h1 span:nth-child(2){animation-delay:.3s}.in-copy h1 span:nth-child(3){animation-delay:.4s}.in-copy>p{animation-delay:.55s}.ctas{animation-delay:.68s}.stats{animation-delay:.8s}
+.in-vis{animation:settle 1.2s var(--ease-out) .25s backwards}
+@media (min-width:901px) and (max-height:780px){
+  .in-nav{padding-top:18px}
+  .in-grid{padding-top:6px;padding-bottom:18px}
+  .in-copy h1{margin:12px 0 12px}
+  .in-copy>p{font-size:15px;line-height:1.5}
+  .ctas{margin:16px 0 18px}
+  .in-vis{width:min(100%,560px,calc(100vh - 150px))}
+}
+@media (min-width:901px) and (max-height:600px){.stats{display:none}}
+@media (max-width:900px){.in-copy h1 span{display:inline;white-space:normal}}
 @media (max-width:900px){
   .in-grid{grid-template-columns:1fr;align-content:start;gap:18px;padding-top:8px}
   .in-vis{width:min(100%,380px);aspect-ratio:auto;height:34vh;min-height:230px}
@@ -168,7 +186,7 @@ body.in .intro{opacity:0;transform:scale(1.035);visibility:hidden;pointer-events
   .in-nav{padding-top:36px}.lnk{display:none}
 }
 @media (max-height:700px) and (max-width:900px){.in-vis{display:none}}
-@media (prefers-reduced-motion:reduce){:root{--hd:.5s}#stad{transition:none!important}#hero .card>*{animation:none}.panel{transition-duration:.01s}.panel.open .stage img{animation:none}.ui{transition-duration:.01s}}
+@media (prefers-reduced-motion:reduce){:root{--hd:.5s}#stad{transition:none!important}.intro *,.in-vis{animation:none!important}.panel{transition-duration:.01s}.panel.open .stage img{animation:none}.ui{transition-duration:.01s}}
 </style>
 </head>
 <body>
@@ -185,7 +203,7 @@ body.in .intro{opacity:0;transform:scale(1.035);visibility:hidden;pointer-events
     <div class="in-grid">
       <div class="in-copy">
         <div class="pillrow"><span class="pill"><i></i>Concept store</span><span class="pillsub">A jersey shop shown as a locker room</span></div>
-        <h1>Pick your shirt straight from <em>the locker room</em></h1>
+        <h1><span>Pick your shirt</span> <span>straight from</span> <span><em>the locker room</em></span></h1>
         <p>Walk along a row of lockers, watch each shirt turn on its hanger, then take your favourite down to see the kit, the price and the sizes.</p>
         <div class="ctas">
           <button class="go" id="enter">Enter the locker room <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
@@ -464,6 +482,7 @@ addEventListener("resize",layout);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){layout();if(R)go(idx,true)});
 
 /* ---- load the footage: first frames at once, the rest in order behind them ---- */
+var sm=innerWidth<=820||(matchMedia("(pointer:coarse)").matches&&Math.min(innerWidth,innerHeight)<=820),HD=sm?"hero-s/":"hero/",RD=sm?"room-s/":"room/";
 fetch("hero/meta.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
   R=m.room;N=m.count|0;FPS=m.fps||24;build();
   var ok=0;
@@ -471,8 +490,8 @@ fetch("hero/meta.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then
   function go1(){if(++ok<2)return;layout();cam=goal=clampC(R.P[0]);idx=0;drawRoom();dotsUpdate();B.classList.add("hf");
     if(location.hash==="#rail"){B.classList.add("in");hpos=N-1;drawHero(N-1);finish()}
     var q=[],act=0,ld=$("ld");
-    for(var i=1;i<N;i++)q.push(["hero/"+name(i),i,0]);
-    for(var j=1;j<R.n;j++)q.push(["room/"+name(j),j,1]);
+    for(var i=1;i<N;i++)q.push([HD+name(i),i,0]);
+    for(var j=1;j<R.n;j++)q.push([RD+name(j),j,1]);
     function pump(){
       while(act<6&&q.length){(function(t){
         var im=new Image();im.decoding="async";act++;
@@ -485,8 +504,8 @@ fetch("hero/meta.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then
     }
     pump();
   }
-  frames[0]=new Image();frames[0].onload=go1;frames[0].src="hero/001.webp";
-  rooms[0]=new Image();rooms[0].onload=go1;rooms[0].src="room/001.webp";
+  frames[0]=new Image();frames[0].onload=go1;frames[0].src=HD+"001.webp";
+  rooms[0]=new Image();rooms[0].onload=go1;rooms[0].src=RD+"001.webp";
 }).catch(function(){N=0});
 requestAnimationFrame(tick);
 })();
