@@ -58,7 +58,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:ce
 .dot i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(14,26,43,.28)}
 .dot[aria-current=true] i{background:var(--ink);transform:scale(1.35)}
 .hint{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;bottom:max(54px,calc(env(safe-area-inset-bottom) + 52px));text-align:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(246,242,235,.86);padding:7px 16px;border-radius:999px;z-index:3;pointer-events:none;transition:opacity .5s}
-@media (max-height:760px){.hint{display:none}}
+.ld{bottom:max(96px,calc(env(safe-area-inset-bottom) + 94px));font-size:11px}.ld.off{opacity:0!important;visibility:hidden}
+@media (max-height:760px){#hint{display:none}}
 body.done .hint.gone{opacity:0}
 
 .panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:10;padding:28px clamp(20px,3vw,34px);color:var(--ink);
@@ -218,6 +219,7 @@ body.in .intro{opacity:0;transform:scale(1.035);visibility:hidden;pointer-events
   <button class="arrow l ui" id="prev" aria-label="Previous shirt">&#8592;</button>
   <button class="arrow r ui" id="next" aria-label="Next shirt">&#8594;</button>
   <div class="dots ui" id="dots" role="group" aria-label="Shirts"></div>
+  <div class="hint ld ui" id="ld">Loading the rest of the room, 0%</div>
   <div class="hint ui" id="hint">Drag to slide. Tap a shirt to take it down.</div>
 </div>
 
@@ -295,7 +297,10 @@ function layout(){
   }
   drawRoom();drawHero(Math.round(hpos));
 }
-function clampC(x,slack){return R?Math.min(R.P[R.P.length-1]+(slack||0),Math.max(R.P[0],x)):x}
+var pre=0;
+function maxF(){while(pre+1<R.n&&ready(rooms[pre+1]))pre++;return pre}
+function lim(){var m=maxF(),k=0;for(var i=0;i<R.stops.length;i++)if(R.stops[i].i+1<=m||m>=R.n-1)k=i;return k}
+function clampC(x,slack){if(!R)return x;var k=lim(),hi=k===R.P.length-1?R.P[k]+(slack||0):R.P[k];return Math.min(hi,Math.max(R.P[0],x))}
 // draw a 1920x1080 source frame so that source column cx sits in the middle of the canvas
 function paint(c,im,cx,s,oy,vy,over){
   var k=im.naturalWidth/1920,vw=CW/s,vh=(CH-oy)/s,sx=cx-vw/2;
@@ -337,7 +342,7 @@ function drawHero(i){
 
 /* ---- camera ---- */
 function nearest(x){var b=0,d=1e9;R.P.forEach(function(p,i){var e=Math.abs(p-x);if(e<d){d=e;b=i}});return b}
-function go(i,quick){i=Math.max(0,Math.min(R.P.length-1,i));idx=i;goal=R.P[i];if(quick)cam=goal;dotsUpdate()}
+function go(i,quick){i=Math.max(0,Math.min(lim(),R.P.length-1,i));idx=i;goal=R.P[i];if(quick)cam=goal;dotsUpdate()}
 function dotsUpdate(){var i=nearest(cam);dots.forEach(function(d,k){d.setAttribute("aria-current",k===i)});$("prev").disabled=i===0;$("next").disabled=i===R.P.length-1}
 var last=performance.now();
 function tick(t){
@@ -465,8 +470,20 @@ fetch("hero/meta.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then
   function name(i){return String(i+1).padStart(3,"0")+".webp"}
   function go1(){if(++ok<2)return;layout();cam=goal=clampC(R.P[0]);idx=0;drawRoom();dotsUpdate();B.classList.add("hf");
     if(location.hash==="#rail"){B.classList.add("in");hpos=N-1;drawHero(N-1);finish()}
-    for(var i=1;i<N;i++){(function(i){var im=new Image();im.decoding="async";im.src="hero/"+name(i);frames[i]=im})(i)}
-    for(var j=1;j<R.n;j++){(function(j){var im=new Image();im.decoding="async";im.onload=function(){if(++loaded%12===0&&B.classList.contains("done")&&!dragging)drawRoom()};im.src="room/"+name(j);rooms[j]=im})(j)}
+    var q=[],act=0,ld=$("ld");
+    for(var i=1;i<N;i++)q.push(["hero/"+name(i),i,0]);
+    for(var j=1;j<R.n;j++)q.push(["room/"+name(j),j,1]);
+    function pump(){
+      while(act<6&&q.length){(function(t){
+        var im=new Image();im.decoding="async";act++;
+        im.onload=im.onerror=function(){act--;
+          if(t[2]){loaded++;var p=Math.round(loaded/(R.n-1)*100);
+            if(ld){ld.textContent="Loading the rest of the room, "+p+"%";if(loaded>=R.n-1)ld.classList.add("off")}
+            if(loaded%6===0&&B.classList.contains("done")&&!dragging)drawRoom()}
+          pump()};
+        im.src=t[0];(t[2]?rooms:frames)[t[1]]=im})(q.shift())}
+    }
+    pump();
   }
   frames[0]=new Image();frames[0].onload=go1;frames[0].src="hero/001.webp";
   rooms[0]=new Image();rooms[0].onload=go1;rooms[0].src="room/001.webp";
