@@ -18,10 +18,21 @@ Connect this repo in Cloudflare (Workers Builds) with deploy command `npx wrangl
 - Per-shirt turn frames: `public/turns/<id>/001.webp` ... `048.webp` (transparent WebP)
 - Optional room background frames: `public/frames/f_001.jpg` ...
 
-## Stadium to locker transition
+## How the footage works
 
-`public/index.html` plays a frame sequence when `public/hero/meta.json` exists, and falls back to the drawn stadium when it does not.
+One Flow clip does everything: a stadium descent, a bloom into a bright locker room, then a sideways dolly past six lockers.
+`tools/build_wall.py` cuts it into what the page uses:
 
-    tools/cut-hero.sh path/to/stadium-to-locker.mp4
+- `public/hero/001.webp ...` the descent, played when someone taps Enter (tap again to skip).
+- `public/wall/wall.webp` (and `wall-sm.webp` for phones) one wide still of the whole locker wall. Each locker is taken from the frame where it sits in the middle, so the page slides along a still image: smooth at any speed, nothing to scrub, no frame limit.
+- `public/kits/k1.webp ...` one cut-out per shirt for the detail panel.
+- `public/hero/meta.json` frame count, wall size, where each shirt and name plate hangs.
 
-This writes `public/hero/001.webp ...` and `meta.json`. Commit and push to deploy.
+```
+pip install opencv-python numpy scipy rembg onnxruntime
+python3 tools/build_wall.py path/to/clip.mp4
+```
+
+The numbers at the top of the script (first dolly frame, post positions, which shirt to recolour) are measured from the current clip. A new clip needs them checked.
+
+Kit names and prices are in the `KITS` list in `public/index.html`.
