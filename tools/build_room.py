@@ -22,9 +22,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 HERO, ROOM, KITS = (os.path.join(ROOT, d) for d in ("hero", "room", "kits"))
 HERO_S, ROOM_S = os.path.join(ROOT, "hero-s"), os.path.join(ROOT, "room-s")
 
-# the moment each shirt is centred and facing the camera (seconds), and where it hangs (source px at 1920 wide)
-T = [0.0, 4.0, 5.8, 8.2, 11.0, 13.4]
-X = [882, 1150, 1360, 1040, 840, 640]
+# the moment each shirt faces the camera straight on (seconds; the shirts keep turning, so this was picked frame by frame), and where it hangs then (source px at 1920 wide)
+T = [0.0, 3.8333, 5.8333, 7.9167, 10.8333, 13.6667]
+X = [882, 1260, 1331, 1162, 894, 495]
 RFPS, LAST = 24, 14.0          # room frame rate, last second kept
 STAD_KEEP, BLEND = 90, 12      # stadium frames used, dissolve length
 
