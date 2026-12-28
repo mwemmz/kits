@@ -8,7 +8,8 @@ lockers.mp4  15 s, 1920x1080, camera dollies past six lockers while each hanger 
 
 Writes into public/:
   hero/001..102.webp   stadium descent, then 12 frames that dissolve the bloom into the first locker frame
-  room/001..169.webp   the locker clip at 12 fps, 1600 wide (the page blends neighbouring frames)
+  room/001..337.webp   the locker clip at 24 fps, 1600 wide (the page shows the nearest frame while moving)
+  room-s/, hero-s/     lighter copies (960 and 800 wide) that phones and narrow windows load
   kits/k1..k6.webp     a front-on photo of each shirt in its locker, for the detail panel
   hero/meta.json       frame counts, camera path and where each shirt hangs
 
@@ -19,11 +20,12 @@ import cv2, numpy as np
 STAD, LOCK = sys.argv[1], sys.argv[2]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 HERO, ROOM, KITS = (os.path.join(ROOT, d) for d in ("hero", "room", "kits"))
+HERO_S, ROOM_S = os.path.join(ROOT, "hero-s"), os.path.join(ROOT, "room-s")
 
 # the moment each shirt is centred and facing the camera (seconds), and where it hangs (source px at 1920 wide)
 T = [0.0, 4.0, 5.8, 8.2, 11.0, 13.4]
 X = [882, 1150, 1360, 1040, 840, 640]
-RFPS, LAST = 12, 14.0          # room frame rate, last second kept
+RFPS, LAST = 24, 14.0          # room frame rate, last second kept
 STAD_KEEP, BLEND = 90, 12      # stadium frames used, dissolve length
 
 def ff(*a):
@@ -32,7 +34,7 @@ def ff(*a):
 # 1. room frames
 shutil.rmtree(ROOM, ignore_errors=True); os.makedirs(ROOM)
 n_room = int(LAST * RFPS) + 1
-ff("-i", LOCK, "-vf", f"fps={RFPS},scale=1600:-1", "-frames:v", str(n_room), "-c:v", "libwebp", "-quality", "62", os.path.join(ROOM, "%03d.webp"))
+ff("-i", LOCK, "-vf", f"fps={RFPS},scale=1600:-1", "-frames:v", str(n_room), "-c:v", "libwebp", "-quality", "60", os.path.join(ROOM, "%03d.webp"))
 
 # 2. camera path from tracked features (translation only; the shirts are the minority, RANSAC ignores them)
 cap = cv2.VideoCapture(LOCK); g = []
@@ -51,7 +53,7 @@ cum = -2 * np.cumsum(tx)                      # camera travel in 1920-wide sourc
 cum = np.maximum.accumulate(cum)
 t24 = np.arange(len(cum)) / 24.0
 C = np.interp(np.arange(n_room) / RFPS, t24, cum)
-C = np.maximum.accumulate(np.convolve(np.pad(C, 2, mode="edge"), np.ones(5) / 5, mode="valid"))
+C = np.maximum.accumulate(np.convolve(np.pad(C, 4, mode="edge"), np.ones(9) / 9, mode="valid"))
 idx = [int(round(t * RFPS)) for t in T]
 
 # distance between neighbouring shirts in the world: what the camera travelled plus how far the shirt sits from centre
@@ -81,7 +83,14 @@ for j, (t, x) in enumerate(zip(T, X)):
     x0 = int(max(0, min(1920 - 760, x - 380)))
     cv2.imwrite(os.path.join(KITS, f"k{j + 1}.webp"), fr[170:1060, x0:x0 + 760], [cv2.IMWRITE_WEBP_QUALITY, 86])
 
-# 5. what the page needs to know
+# 5. lighter copies for phones
+for src, dst, w, q in ((ROOM, ROOM_S, 960, 56), (HERO, HERO_S, 800, 58)):
+    shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
+    for f in sorted(glob.glob(os.path.join(src, "*.webp"))):
+        im = cv2.imread(f); h = round(im.shape[0] * w / im.shape[1])
+        cv2.imwrite(os.path.join(dst, os.path.basename(f)), cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, q])
+
+# 6. what the page needs to know
 json.dump({
     "count": STAD_KEEP + BLEND, "fps": 24,
     "room": {"n": n_room, "fps": RFPS, "w": 1920, "h": 1080,
